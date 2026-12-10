@@ -43,6 +43,20 @@ const BufferedOutputStream = Components.Constructor(
 	"init"
 );
 
+// Paperly: a response out of the HTTP cache is announced on its own topic, and
+// a 304 that revalidates one on a third. Listening only for the first means a
+// handler sees a file the first time it is fetched and never again, for as long
+// as the cache holds it -- measured on 2026-12-10, where a PDF opened in
+// Paperly's own window was attached to the item on the first open and
+// downloaded to the user's Downloads folder on the second. Which side of the
+// cache a file arrives from says nothing about whether the handler registered
+// for its type wants it.
+const OBSERVED_TOPICS = [
+	"http-on-examine-response",
+	"http-on-examine-cached-response",
+	"http-on-examine-merged-response"
+];
+
 Zotero.MIMETypeHandler = new function () {
 	var _typeHandlers, _ignoreContentDispositionTypes, _observers;
 
@@ -52,14 +66,18 @@ Zotero.MIMETypeHandler = new function () {
 	this.init = function () {
 		Zotero.debug("Registering nsIObserver");
 		// register our nsIObserver
-		Components.classes["@mozilla.org/observer-service;1"].
-			getService(Components.interfaces.nsIObserverService).
-			addObserver(_Observer, "http-on-examine-response", false);
+		let observerService = Components.classes["@mozilla.org/observer-service;1"]
+			.getService(Components.interfaces.nsIObserverService);
+		for (let topic of OBSERVED_TOPICS) {
+			observerService.addObserver(_Observer, topic, false);
+		}
 		this.initializeHandlers();
 		Zotero.addShutdownListener(function () {
-			Components.classes["@mozilla.org/observer-service;1"].
-				getService(Components.interfaces.nsIObserverService).
-				removeObserver(_Observer, "http-on-examine-response", false);
+			let service = Components.classes["@mozilla.org/observer-service;1"]
+				.getService(Components.interfaces.nsIObserverService);
+			for (let topic of OBSERVED_TOPICS) {
+				service.removeObserver(_Observer, topic, false);
+			}
 		});
 	}
 	
