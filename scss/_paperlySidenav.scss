@@ -1,0 +1,38 @@
+// Paperly: the sidenav moved out past the AI panel (xpcom/paperlySidenav.js).
+//
+// The column itself does not change -- it is the panes that have to stop
+// reserving room for a child they no longer have. Everything here hangs off
+// the attribute that module sets on the root element, so turning the pref off
+// restores Zotero's own layout exactly, with no restart.
+#main-window[paperly-sidenav-outside] {
+	item-pane {
+		min-width: var(--width-available-item-pane, $min-width-item-pane);
+
+		// "Collapsed" used to mean "as narrow as the sidenav inside me": the
+		// column stayed on screen as the only way to open the pane again. The
+		// column is outside now, so a collapsed pane has nothing left to show.
+		&[collapsed] {
+			min-width: 0;
+			max-width: 0;
+
+			&.stacked {
+				max-width: unset;
+			}
+		}
+	}
+
+	#zotero-context-pane {
+		min-width: $min-width-context-pane;
+	}
+
+	// The plugin appends the AI panel to this row, which happens after the
+	// sidenav has been moved into it, so document order alone would leave the
+	// column on the panel's left -- exactly where it was in the way. Flex
+	// order puts it at the far edge whether the panel is there or not.
+	//
+	// Not applied in stacked layout: there the sidenav is a horizontal bar
+	// inside #zotero-context-pane-inner, and paperlySidenav leaves it alone.
+	item-pane-sidenav:not(.stacked) {
+		order: 2;
+	}
+}

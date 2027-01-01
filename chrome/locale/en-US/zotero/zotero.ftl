@@ -1357,3 +1357,12 @@ theme-picker-zotero-dark = Zotero Dark
 theme-picker-default = Default
 theme-picker-skip = Skip
 theme-picker-continue = Continue
+
+# Paperly: an item with no file opens its link in Paperly's own window
+# (xpcom/paperlyInApp.js). This is the way out to the system browser, and what
+# the window says about a PDF it keeps.
+paperly-item-menu-open-in-browser =
+    .label = Open Link in Browser
+paperly-in-app-pdf-attached = PDF attached to the item
+paperly-in-app-pdf-already-attached = The item already has this PDF
+paperly-in-app-pdf-failed = PDF could not be attached

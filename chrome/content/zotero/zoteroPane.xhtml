@@ -1010,6 +1010,8 @@
 			</menu>
 			<menuseparator/>
 			<menuitem class="menuitem-iconic zotero-menuitem-find-file" oncommand="ZoteroPane.findFilesForSelectedItems()"/>
+			<!-- Paperly: the way to the system browser while an item's link opens in Paperly itself -->
+			<menuitem class="menuitem-iconic zotero-menuitem-view-online" data-l10n-id="paperly-item-menu-open-in-browser" oncommand="ZoteroPane.openSelectedItemsInExternalBrowser()"/>
 			<menuseparator/>
 			<menuitem class="menuitem-iconic zotero-menuitem-toggle-read-item" oncommand="ZoteroPane_Local.toggleSelectedItemsRead();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-change-top-level-item" data-l10n-id="item-menu-change-parent-item" oncommand="ZoteroPane_Local.changeParentItem();"/>

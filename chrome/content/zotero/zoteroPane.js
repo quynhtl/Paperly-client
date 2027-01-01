@@ -583,6 +583,8 @@ var ZoteroPane = new function () {
 			
 		Zotero_Tabs.init();
 		ZoteroContextPane.init();
+		// Paperly: move the sidenavs out past the AI panel (xpcom/paperlySidenav.js)
+		Zotero.PaperlySidenav.init(window);
 		// The items tree has to be initialized first, since the collections tree selects a
 		// row as soon as it's initialized, which loads items into the items tree
 		await ZoteroPane.initItemsTree();
@@ -4234,6 +4236,8 @@ var ZoteroPane = new function () {
 			'addAttachments',
 			'sep2',
 			'findFile',
+			// Paperly: keep in sync with zoteroPane.xhtml, as the rest
+			'openLinkInBrowser',
 			'sep3',
 			'toggleRead',
 			'changeParentItem',
@@ -4416,6 +4420,13 @@ var ZoteroPane = new function () {
 					}
 				}
 
+				// Paperly: these links would open in Paperly itself
+				// (xpcom/paperlyInApp.js)
+				if (items.some(item => Zotero.PaperlyInApp.canOpenItemInExternalBrowser(item))) {
+					show.add(m.openLinkInBrowser);
+					show.add(m.sep3);
+				}
+				
 				let canCreateParent = true;
 				for (let i = 0; i < items.length; i++) {
 					let item = items[i];
@@ -4501,6 +4512,13 @@ var ZoteroPane = new function () {
 						if (!collectionTreeRows[0].filesEditable) {
 							disable.add(m.findFile);
 						}
+					}
+					
+					// Paperly: this link would open in Paperly itself
+					// (xpcom/paperlyInApp.js)
+					if (Zotero.PaperlyInApp.canOpenItemInExternalBrowser(item)) {
+						show.add(m.openLinkInBrowser);
+						show.add(m.sep3);
 					}
 					
 					if (Zotero.RecognizeDocument.canUnrecognize(item)) {
@@ -4630,6 +4648,7 @@ var ZoteroPane = new function () {
 					case 'createBib':
 					case 'loadReport':
 					case 'toggleRead':
+					case 'openLinkInBrowser': // Paperly: reading a link asks nothing of the library
 						continue;
 				}
 				if (isTrash) {
@@ -5102,6 +5121,13 @@ var ZoteroPane = new function () {
 			}
 		}
 	}
+	
+	
+	// Paperly: the item context menu's way out to the system browser, for when
+	// an item's link opens in Paperly itself (xpcom/paperlyInApp.js)
+	this.openSelectedItemsInExternalBrowser = function () {
+		Zotero.PaperlyInApp.launchItemsExternally(this.getSelectedItems());
+	};
 	
 	// TODO upon electron:
 	// Technically just forwards to the react itemsView
@@ -5634,7 +5660,11 @@ var ZoteroPane = new function () {
 				}
 				
 				if (uri) {
-					this.loadURI(uri, event);
+					// Paperly: read the paper in Paperly's own window, and keep
+					// a PDF loaded there (xpcom/paperlyInApp.js)
+					if (!Zotero.PaperlyInApp.openItemURI(uri, item)) {
+						this.loadURI(uri, event);
+					}
 				}
 			}
 			else if (item.isNote()) {
@@ -5708,7 +5738,12 @@ var ZoteroPane = new function () {
 			Zotero.debug("Viewing attachment " + item.libraryKey);
 			
 			if (item.attachmentLinkMode == Zotero.Attachments.LINK_MODE_LINKED_URL) {
-				this.loadURI(item.getField('url'), event);
+				let url = item.getField('url');
+				// Paperly: as in viewItems(), in Paperly's own window, with any
+				// PDF kept on the parent item (xpcom/paperlyInApp.js)
+				if (!Zotero.PaperlyInApp.openItemURI(url, item.parentItem || null)) {
+					this.loadURI(url, event);
+				}
 				continue;
 			}
 			

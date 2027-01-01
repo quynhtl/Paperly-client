@@ -5,7 +5,8 @@ and `build-icons.sh` screenshots it with headless Chrome, so changing the look
 means editing CSS, not re-exporting a dozen files by hand.
 
 ```bash
-./build-icons.sh            # the shipped look, "slate"
+./build-icons.sh            # the shipped look, "black"
+./build-icons.sh slate      # the older charcoal plate
 CHROME=/path/to/chrome ./build-icons.sh
 ```
 
@@ -30,8 +31,18 @@ sharp at every size. Change the logo, re-trace the mark.
 continuous and the difference shows the moment the icon sits beside a system
 one. `squircle()` walks the curve directly.
 
-**`slate` is the logo's own ground.** The mark's cut-outs are painted in that
-colour, so any other plate would show them as dark holes.
+**A look carries its plate *and* the colour of the mark's cut-outs.** The
+hexagon was traced with its cut-outs painted in `#1F242B`, the logo's own
+ground, because a cut-out is a hole onto the plate rather than a shape. So a
+plate of any other colour needs those holes repainted, or they show up as grey
+shapes inside the hexagon. `icon.html` reads the SVG and swaps that colour for
+the look's `cut`, which keeps one hand-traced source for every look. The swap
+needs a `file://` fetch, so `build-icons.sh` passes Chrome
+`--allow-file-access-from-files`; without it the drawing still renders and only
+its holes stay slate.
+
+**`black` is what ships**, on the user's ask. `slate`, the charcoal plate the
+logo itself sits on, is still there and still correct.
 
 ## The macOS bundle no longer carries an asset catalogue
 

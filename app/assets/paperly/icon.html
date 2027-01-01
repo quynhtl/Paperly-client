@@ -42,10 +42,14 @@ function squircle(side, n = 5) {
 }
 const CLIP = squircle(SIDE);
 
-// slate is the logo's own ground, and the only one the mark's cut-outs match
+// Each look carries the colour its plate is made of, and `cut` is that colour
+// again: the mark's cut-outs are holes onto the ground, so a plate that does
+// not repaint them shows the old ground as grey shapes inside the hexagon.
 const looks = {
 	slate: { bg: "linear-gradient(168deg,#2C323B 0%,#1F242B 55%,#161A20 100%)",
-	         glow: "rgba(255,255,255,.10)", shadow: "rgba(0,0,0,.45)" },
+	         cut: "#1F242B", glow: "rgba(255,255,255,.10)", shadow: "rgba(0,0,0,.45)" },
+	black: { bg: "linear-gradient(168deg,#17191D 0%,#0B0C0E 55%,#000000 100%)",
+	         cut: "#0B0C0E", glow: "rgba(255,255,255,.07)", shadow: "rgba(0,0,0,.55)" },
 };
 const L = looks[V];
 
@@ -76,6 +80,24 @@ Object.assign(glow.style, {
 });
 plate.appendChild(glow);
 
+// The traced mark paints its cut-outs in slate, the colour it was drawn for.
+// Rather than keep one file per look, the colour is swapped here, so the
+// hexagon stays a single hand-traced source. A file:// fetch needs Chrome's
+// --allow-file-access-from-files, which build-icons.sh passes; if it fails,
+// the drawing is still right, only its holes are slate.
+async function markSource() {
+	if (L.cut === "#1F242B") {
+		return "paperly-mark.svg";
+	}
+	try {
+		const text = await (await fetch("paperly-mark.svg")).text();
+		return "data:image/svg+xml;charset=utf-8," +
+			encodeURIComponent(text.replaceAll("#1F242B", L.cut));
+	} catch {
+		return "paperly-mark.svg";
+	}
+}
+
 const img = new Image();
 img.onload = () => {
 	const A = SIDE * FILL;
@@ -94,6 +116,6 @@ img.onload = () => {
 	plate.appendChild(edge);
 	document.title = "ready";
 };
-img.src = "paperly-mark.svg";
+markSource().then((src) => { img.src = src; });
 stage.appendChild(plate);
 </script>

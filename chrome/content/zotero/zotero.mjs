@@ -116,6 +116,8 @@ const xpcomFilesLocal = [
 	'osKeyStore',
 	'plugins',
 	'paperlyExtensions',
+	'paperlyInApp',
+	'paperlySidenav',
 	'pluginAPI/menuManager',
 	'pluginAPI/itemPaneManager',
 	'pluginAPI/itemTreeManager',
