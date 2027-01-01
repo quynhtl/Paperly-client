@@ -164,8 +164,12 @@ var ZoteroContextPane = new function () {
 			_contextPane.classList.add('standard');
 			_contextPane.classList.remove('stacked');
 			_readerSidenav.classList.remove('stacked');
-			if (_readerSidenav.parentElement != _contextPane) {
-				_contextPane.append(_readerSidenav);
+			// Paperly: the sidenav may belong outside the panes, past the AI
+			// panel (xpcom/paperlySidenav.js). Without this the next update()
+			// -- every tab select, every resize -- would pull it back in here.
+			let readerSidenavHost = Zotero.PaperlySidenav.hostFor(_readerSidenav, _contextPane);
+			if (_readerSidenav.parentElement != readerSidenavHost) {
+				readerSidenavHost.append(_readerSidenav);
 				_readerSidenav.render();
 			}
 			// FX115: in standard layout, make contextPane have the width it's supposed to and
@@ -186,6 +190,9 @@ var ZoteroContextPane = new function () {
 		}
 
 		_contextPaneInner.toggleAttribute('collapsed', this.collapsed);
+		// Paperly: out of the pane, nothing hides the sidenav with it
+		// (xpcom/paperlySidenav.js)
+		Zotero.PaperlySidenav.syncReaderSidenav(window);
 
 		let tabContent = _getTabContent();
 		if (tabContent) {

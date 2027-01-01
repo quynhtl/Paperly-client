@@ -283,6 +283,12 @@ pref("extensions.zotero.themePickerShown", false);
 // outside it either way.
 pref("extensions.zotero.paperly.openLinksInApp", true);
 
+// Paperly: the item pane's sidenav -- the column of icons -- sits at the far
+// right of the window, past the AI panel, instead of between the pane and the
+// panel, where it crowds the panel's drag handle (xpcom/paperlySidenav.js).
+// Off, both sidenavs go back inside their panes. Stacked layout is unaffected.
+pref("extensions.zotero.paperly.sidenavOutside", true);
+
 // Paperly's extension marketplace (xpcom/paperlyExtensions.js), published by
 // the paperly-extensions repository. Its index is only believed when it
 // verifies with publicKey: the public half of the key in that repository's
