@@ -7,7 +7,7 @@
 # Needs headless Chrome to rasterise and iconutil (macOS) for the .icns.
 set -euo pipefail
 
-LOOK="${1:-slate}"
+LOOK="${1:-black}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="$(cd "$HERE/../.." && pwd)"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
